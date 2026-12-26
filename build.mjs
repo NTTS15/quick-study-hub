@@ -1,0 +1,61 @@
+import fs from 'node:fs'
+import {randomBytes,pbkdf2Sync,createCipheriv} from 'node:crypto'
+import {gzipSync} from 'node:zlib'
+import assert from 'node:assert/strict'
+process.chdir(import.meta.dirname)
+const roots={
+ mathematics:'Mathematics_CE_DSE/Quick Study_Math_CP/Revised',
+ biology:'Biology_CE_AL_DSE/biology-quick-study-source/site',
+ chemistry:'Chemistry_DSE/Quick Study_Chem/Draft',
+ bafs:'BAFS_DSE/Quick Study_BAFS/Draft'
+}
+assert(process.env.STUDY_PASSWORD,'Set STUDY_PASSWORD')
+const salt=randomBytes(16)
+const key=pbkdf2Sync(process.env.STUDY_PASSWORD,salt,600000,32,'sha256')
+function encrypt(name,data){
+ const iv=randomBytes(12)
+ const cipher=createCipheriv('aes-256-gcm',key,iv)
+ cipher.setAAD(Buffer.from(name))
+ return Buffer.concat([iv,cipher.update(gzipSync(JSON.stringify(data))),cipher.final(),cipher.getAuthTag()]).toString('base64')
+}
+const counts={}
+for(const [name,root] of Object.entries(roots)){
+ const read=file=>fs.readFileSync('../'+root+'/'+file,'utf8')
+ const bafs=name==='bafs'
+ const catalog=bafs?[]:JSON.parse(read('assets/catalog.js').split('window.CHAPTERS = ')[1].split(/;\s*(?:window\.|$)/)[0])
+ const ids=bafs?['1a','1b','1d','2a','2b']:catalog.filter(c=>c.published).map(c=>c.id)
+ if(name==='biology')assert.deepEqual(ids,JSON.parse(read('../release.json')))
+ const assets={},pages={},images={}
+ function svg(path){
+  return 'data:image/svg+xml;base64,'+Buffer.from(read(path)).toString('base64')
+ }
+ if(name==='biology'){
+  for(const file of fs.readdirSync('../'+root+'/assets/images'))
+   if(file.endsWith('.svg')) images[file]=svg('assets/images/'+file)
+ }
+ for(const id of ['index',...ids]){
+  const file=(bafs||id==='index'?'':'chapters/')+id+'.html'
+  pages[id]=read(file)
+   .replace(/(src|href)="(?:\.\.\/)?(assets\/[^"]+)"/g,(_,attr,path)=>{
+     if(path.endsWith('.svg'))return attr+'="'+svg(path)+'"'
+     assets[path]??=read(path).replace('location.replace("chapters/" + oldTopic.id + ".html")','location.replace(host.chapterUrl(oldTopic.id))')
+     return 'data-resource="'+path+'"'
+   })
+   .replace(/href="(?:\.\.\/|chapters\/)?(index|ch\d+|\d[a-z])\.html/g,(_,target)=>{
+     assert(target==='index'||ids.includes(target),file+' links to '+target)
+     return 'href="?subject='+name+(target==='index'?'':'&amp;ch='+target)
+   })
+ }
+ counts[name]=ids.length
+ if(name==='mathematics'){
+  for(const id of ids){
+   const chapter=encrypt(name+'/'+id,pages[id])
+   fs.writeFileSync('docs/'+name+'-'+id+'.js','window.notebookData="'+chapter+'"')
+   pages[id]=null
+  }
+ }
+ const payload=encrypt(name,{pages,assets,images})
+ fs.writeFileSync('docs/'+name+'.js','window.notebookData="'+payload+'"')
+}
+fs.writeFileSync('docs/access.js','window.access='+JSON.stringify({salt:salt.toString('base64'),directory:encrypt('directory',counts)}))
+console.log(counts)
