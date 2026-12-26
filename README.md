@@ -8,6 +8,6 @@ GitHub Pages serves `docs/` on main. The notebooks are encrypted locally. This s
 
 ## Updating lessons
 
-Use Node 22 or later on the teaching computer with the sibling source folders specified in `build.mjs`. Biology’s prepared catalogue must match its release list. Run `node build.mjs` with STUDY_PASSWORD supplied through the environment. Preview `docs/index.html` and commit the regenerated files together. Each rebuild requires a fresh login. Keep passwords and readable lesson files out of this repository.
+Use Node 22 or later on the teaching computer with the sibling source folders specified in `build.mjs`. The hub uses biology.mjs to assemble Biology chapters 2–30 in memory from Quick-Study and the student styles and scripts. The separate Biology site has its own release list. The Chemistry and BAFS icons come from their source notebooks. Run `node build.mjs` with STUDY_PASSWORD supplied through the environment. Preview `docs/index.html` and commit the regenerated files together. Each rebuild requires a fresh login. Keep passwords and readable lesson files out of this repository.
 
 Mathematics uses `docs/mathematics/index.js` for the directory and shared assets, with one encrypted file per chapter alongside it (`ch01.js`, etc.).

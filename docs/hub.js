@@ -7,8 +7,8 @@
  const subjects={
   mathematics:['Mathematics','∑','chapters'],
   biology:['Biology','✳','chapters'],
-  chemistry:['Chemistry','⚗','topics'],
-  bafs:['BAFS','$','topics']
+  chemistry:['Chemistry','<img src="flask.svg" alt="" width="42" height="42">','topics'],
+  bafs:['BAFS','<img src="bafs.svg" alt="" width="42" height="42">','topics']
  }
  const query=new URLSearchParams(location.search)
  const subject=query.get('subject')

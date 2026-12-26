@@ -1,3 +1,4 @@
+import {biologyFiles} from './biology.mjs'
 import fs from 'node:fs'
 import {randomBytes,pbkdf2Sync,createCipheriv} from 'node:crypto'
 import {gzipSync} from 'node:zlib'
@@ -5,7 +6,7 @@ import assert from 'node:assert/strict'
 process.chdir(import.meta.dirname)
 const roots={
  mathematics:'Mathematics_CE_DSE/Quick Study_Math_CP/Revised',
- biology:'Biology_CE_AL_DSE/biology-quick-study-source/site',
+ biology:null,
  chemistry:'Chemistry_DSE/Quick Study_Chem/Draft',
  bafs:'BAFS_DSE/Quick Study_BAFS/Draft'
 }
@@ -20,18 +21,19 @@ function encrypt(name,data){
 }
 const counts={}
 for(const [name,root] of Object.entries(roots)){
- const read=file=>fs.readFileSync('../'+root+'/'+file,'utf8')
+ const bio=name==='biology'?biologyFiles():null
+ const read=file=>bio?bio.get(file):fs.readFileSync('../'+root+'/'+file,'utf8')
  const bafs=name==='bafs'
  const catalog=bafs?[]:JSON.parse(read('assets/catalog.js').split('window.CHAPTERS = ')[1].split(/;\s*(?:window\.|$)/)[0])
  const ids=bafs?['1a','1b','1d','2a','2b']:catalog.filter(c=>c.published).map(c=>c.id)
- if(name==='biology')assert.deepEqual(ids,JSON.parse(read('../release.json')))
+
  const assets={},pages={},images={}
  function svg(path){
   return 'data:image/svg+xml;base64,'+Buffer.from(read(path)).toString('base64')
  }
  if(name==='biology'){
-  for(const file of fs.readdirSync('../'+root+'/assets/images'))
-   if(file.endsWith('.svg')) images[file]=svg('assets/images/'+file)
+  for(const path of bio.keys())
+   if(path.startsWith('assets/images/')&&path.endsWith('.svg')) images[path.split('/').pop()]=svg(path)
  }
  for(const id of ['index',...ids]){
   const file=(bafs||id==='index'?'':'chapters/')+id+'.html'
@@ -45,6 +47,12 @@ for(const [name,root] of Object.entries(roots)){
      assert(target==='index'||ids.includes(target),file+' links to '+target)
      return 'href="?subject='+name+(target==='index'?'':'&amp;ch='+target)
    })
+ }
+ if(name==='chemistry')fs.writeFileSync('docs/flask.svg',read('assets/flask.svg'))
+ if(bafs){
+  const icon=pages.index.match(/<link rel="icon" href="data:image\/svg\+xml,([^"]+)"/)
+  assert(icon,'Missing BAFS icon')
+  fs.writeFileSync('docs/bafs.svg',decodeURIComponent(icon[1]))
  }
  counts[name]=ids.length
  const split=name==='mathematics'
