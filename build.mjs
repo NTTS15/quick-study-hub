@@ -47,15 +47,17 @@ for(const [name,root] of Object.entries(roots)){
    })
  }
  counts[name]=ids.length
- if(name==='mathematics'){
+ const split=name==='mathematics'
+ if(split){
+  fs.mkdirSync('docs/'+name,{recursive:true})
   for(const id of ids){
    const chapter=encrypt(name+'/'+id,pages[id])
-   fs.writeFileSync('docs/'+name+'-'+id+'.js','window.notebookData="'+chapter+'"')
+   fs.writeFileSync('docs/'+name+'/'+id+'.js','window.notebookData="'+chapter+'"')
    pages[id]=null
   }
  }
  const payload=encrypt(name,{pages,assets,images})
- fs.writeFileSync('docs/'+name+'.js','window.notebookData="'+payload+'"')
+ fs.writeFileSync('docs/'+name+(split?'/index.js':'.js'),'window.notebookData="'+payload+'"')
 }
 fs.writeFileSync('docs/access.js','window.access='+JSON.stringify({salt:salt.toString('base64'),directory:encrypt('directory',counts)}))
 console.log(counts)

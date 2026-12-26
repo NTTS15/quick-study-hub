@@ -44,7 +44,8 @@
    const script=document.createElement('script')
    script.onload=resolve
    script.onerror=reject
-   script.src=name.replace('/','-')+'.js?v='+encodeURIComponent(access.salt)
+   const path=name==='mathematics'?'mathematics/index':name
+   script.src=path+'.js?v='+encodeURIComponent(access.salt)
    document.head.append(script)
   })
   const data=await decrypt(key,name,window.notebookData)
