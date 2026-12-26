@@ -2,15 +2,16 @@
 body{margin:0;background:#f3f6fc;color:#182b49;font:16px/1.5 "Avenir Next","Segoe UI",system-ui,sans-serif;min-height:100svh;display:grid;place-items:center;padding:24px}
 main{display:grid;grid-template-columns:46% 54%;width:min(100%,880px);background:white;border:1px solid #dae3f1;border-radius:22px;overflow:hidden;box-shadow:0 12px 40px #203e7610}
 .cover,.panel{padding:clamp(26px,4vw,48px);display:flex;flex-direction:column;justify-content:center}
-.cover{background:#e5efff;gap:40px;justify-content:center}
+.cover{background:#e5efff;gap:30px;justify-content:center}
 .heading,.field,.open,a{display:flex;align-items:center;justify-content:space-between}
 .open{background:#28559c;color:white}
 i{display:grid;place-items:center;border-radius:10px;font-size:21px;font-style:normal}
 h1,h2,p{margin:0}
 h1{font-size:clamp(2.1rem,5vw,3.1rem);line-height:1.15;letter-spacing:-.055em}
-h1 span,.drawing,button{color:#28559c}
-.cover p{color:#3b506d;margin-top:14px;max-width:31ch}
-.drawing{width:100%;max-width:310px}
+h1 span,button{color:#28559c}
+.cover p{text-wrap:balance;color:#3b506d;margin-top:14px;max-width:31ch}
+.cover strong{color:#28559c;white-space:nowrap}
+.drawing{width:100%;height:auto;max-width:310px;align-self:center}
 h2{letter-spacing:-.035em;font-size:1.55rem}
 form h2{margin-bottom:30px}
 label,button{font-weight:600;font-size:.9rem}
@@ -38,11 +39,10 @@ a:nth-child(4) i{background:#e5edf3;color:#33627f}
 @media(max-width:740px){
 body{padding:14px}
 main{grid-template-columns:1fr;max-width:460px}
-.cover{gap:18px;position:relative}
-.drawing{position:absolute;width:88px;right:16px;top:19px}
-.cover p{margin-top:8px;font-size:.92rem}
+.cover{gap:14px;padding:20px 22px 15px}
+.drawing{width:min(75%,220px)}
+.cover p{margin-top:8px;font-size:.92rem;max-width:none}
 .panel{padding:22px}
 h2{font-size:1.35rem}
 form h2{margin-bottom:18px}
 }
-@media(max-width:385px){.drawing{display:none}}
