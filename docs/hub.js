@@ -7,8 +7,8 @@
  const subjects={
   mathematics:['Mathematics','∑','chapters'],
   biology:['Biology','✳','chapters'],
-  chemistry:['Chemistry','<img src="flask.svg" alt="" width="42" height="42">','topics'],
-  bafs:['BAFS','<img src="bafs.svg" alt="" width="42" height="42">','topics']
+  chemistry:['Chemistry','<img src="icons/flask.svg" alt="" width="42" height="42">','topics'],
+  bafs:['BAFS','<img src="icons/bafs.svg" alt="" width="42" height="42">','topics']
  }
  const query=new URLSearchParams(location.search)
  const subject=query.get('subject')
@@ -44,7 +44,7 @@
    const script=document.createElement('script')
    script.onload=resolve
    script.onerror=reject
-   const path=name==='mathematics'?'mathematics/index':name
+   const path=name.includes('/')?name:name+'/index'
    script.src=path+'.js?v='+encodeURIComponent(access.salt)
    document.head.append(script)
   })
@@ -60,7 +60,7 @@
   const icon=doc.querySelector('link[rel="icon"]')||doc.createElement('link')
   icon.rel='icon'
   icon.type='image/svg+xml'
-  icon.href=new URL(subject==='chemistry'?'flask.svg':subject==='bafs'?'bafs.svg':'book.svg',location.href).href
+  icon.href=new URL(subject==='chemistry'?'icons/flask.svg':subject==='bafs'?'icons/bafs.svg':'icons/book.svg',location.href).href
   doc.head.append(icon)
   const styles=doc.createElement('style')
   for(const link of doc.querySelectorAll('link[data-resource]')){

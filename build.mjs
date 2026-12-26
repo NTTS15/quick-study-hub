@@ -19,6 +19,7 @@ function encrypt(name,data){
  cipher.setAAD(Buffer.from(name))
  return Buffer.concat([iv,cipher.update(gzipSync(JSON.stringify(data))),cipher.final(),cipher.getAuthTag()]).toString('base64')
 }
+fs.mkdirSync('docs/icons',{recursive:true})
 const counts={}
 for(const [name,root] of Object.entries(roots)){
  const bio=name==='biology'?biologyFiles():null
@@ -48,24 +49,22 @@ for(const [name,root] of Object.entries(roots)){
      return 'href="?subject='+name+(target==='index'?'':'&amp;ch='+target)
    })
  }
- if(name==='chemistry')fs.writeFileSync('docs/flask.svg',read('assets/flask.svg'))
+ if(name==='chemistry')fs.writeFileSync('docs/icons/flask.svg',read('assets/flask.svg'))
  if(bafs){
   const icon=pages.index.match(/<link rel="icon" href="data:image\/svg\+xml,([^"]+)"/)
   assert(icon,'Missing BAFS icon')
-  fs.writeFileSync('docs/bafs.svg',decodeURIComponent(icon[1]))
+  fs.writeFileSync('docs/icons/bafs.svg',decodeURIComponent(icon[1]))
  }
  counts[name]=ids.length
- const split=name==='mathematics'
- if(split){
-  fs.mkdirSync('docs/'+name,{recursive:true})
-  for(const id of ids){
-   const chapter=encrypt(name+'/'+id,pages[id])
-   fs.writeFileSync('docs/'+name+'/'+id+'.js','window.notebookData="'+chapter+'"')
-   pages[id]=null
-  }
+ const folder='docs/'+name
+ fs.mkdirSync(folder,{recursive:true})
+ for(const id of ids){
+  const chapter=encrypt(name+'/'+id,pages[id])
+  fs.writeFileSync(folder+'/'+id+'.js','window.notebookData="'+chapter+'"')
+  pages[id]=null
  }
  const payload=encrypt(name,{pages,assets,images})
- fs.writeFileSync('docs/'+name+(split?'/index.js':'.js'),'window.notebookData="'+payload+'"')
+ fs.writeFileSync(folder+'/index.js','window.notebookData="'+payload+'"')
 }
 fs.writeFileSync('docs/access.js','window.access='+JSON.stringify({salt:salt.toString('base64'),directory:encrypt('directory',counts)}))
 console.log(counts)
