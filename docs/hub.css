@@ -11,7 +11,7 @@ h1{font-size:clamp(2.1rem,5vw,3.1rem);line-height:1.15;letter-spacing:-.055em}
 h1 span,button{color:#28559c}
 .cover p{text-wrap:balance;color:#3b506d;margin-top:14px;max-width:31ch}
 .cover strong{color:#28559c;white-space:nowrap}
-.drawing{width:100%;height:auto;max-width:310px;align-self:center}
+.drawing{width:100%;height:auto;max-width:320px;align-self:center;border:6px solid #fffdf7;box-shadow:0 5px 14px #193e7826;transform:rotate(-2deg)}
 h2{letter-spacing:-.035em;font-size:1.55rem}
 form h2{margin-bottom:30px}
 label,button{font-weight:600;font-size:.9rem}
@@ -40,7 +40,7 @@ a:nth-child(4) i{background:#e5edf3;color:#33627f}
 body{padding:14px}
 main{grid-template-columns:1fr;max-width:460px}
 .cover{gap:14px;padding:20px 22px 15px}
-.drawing{width:min(75%,220px)}
+.drawing{width:min(90%,260px);border-width:4px}
 .cover p{margin-top:8px;font-size:.92rem;max-width:none}
 .panel{padding:22px}
 h2{font-size:1.35rem}
