@@ -57,6 +57,11 @@
   const id=query.get('ch')
   if(Object.hasOwn(pages,id)&&pages[id]===null)pages[id]=await load(key,subject+'/'+id)
   const doc=new DOMParser().parseFromString(Object.hasOwn(pages,id)?pages[id]:pages.index,'text/html')
+  const icon=doc.querySelector('link[rel="icon"]')||doc.createElement('link')
+  icon.rel='icon'
+  icon.type='image/svg+xml'
+  icon.href=new URL(subject==='chemistry'?'flask.svg':subject==='bafs'?'bafs.svg':'book.svg',location.href).href
+  doc.head.append(icon)
   const styles=doc.createElement('style')
   for(const link of doc.querySelectorAll('link[data-resource]')){
    styles.textContent+=assets[link.dataset.resource]
