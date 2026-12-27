@@ -8,7 +8,8 @@
   mathematics:['Mathematics','∑','chapters'],
   biology:['Biology','✳','chapters'],
   chemistry:['Chemistry','<img src="icons/flask.svg" alt="" width="42" height="42">','topics'],
-  bafs:['BAFS','<img src="icons/bafs.svg" alt="" width="42" height="42">','topics']
+  bafs:['BAFS','<img src="icons/bafs.svg" alt="" width="42" height="42">','topics'],
+  ths:['THS','<img src="icons/sailboat.svg" alt="" width="42" height="42">','units']
  }
  const query=new URLSearchParams(location.search)
  const subject=query.get('subject')
@@ -60,8 +61,13 @@
   const icon=doc.querySelector('link[rel="icon"]')||doc.createElement('link')
   icon.rel='icon'
   icon.type='image/svg+xml'
-  icon.href=new URL(subject==='chemistry'?'icons/flask.svg':subject==='bafs'?'icons/bafs.svg':'icons/book.svg',location.href).href
+  icon.href=new URL(({chemistry:'icons/flask.svg',bafs:'icons/bafs.svg',ths:'icons/sailboat.svg'})[subject]||'icons/book.svg',location.href).href
   doc.head.append(icon)
+  // Browser tabs can open chart blobs directly, without exposing public image files.
+  for(const chart of doc.querySelectorAll('a[href$=".png"] > img[src^="data:image/png;base64,"]')){
+   const blob=new Blob([bytes(chart.src.split(',')[1])],{type:'image/png'})
+   chart.parentElement.href=URL.createObjectURL(blob)
+  }
   const styles=doc.createElement('style')
   for(const link of doc.querySelectorAll('link[data-resource]')){
    styles.textContent+=assets[link.dataset.resource]

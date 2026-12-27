@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+<title>THS Quick-Study</title>
+<rect width="64" height="64" rx="17" fill="#715035"/>
+<path fill="#fffae9" d="M30 7v32H10Q24 23 30 7Z"/>
+<path fill="#edc286" d="M34 15q13 9 19 24H34Z"/>
+<path fill="#fffae9" d="M8 43h48l-8 9H17Z"/>
+<path d="M17 56q5-3 10 0t10 0 10 0" fill="none" stroke="#edc286" stroke-width="2.5" stroke-linecap="round"/>
+</svg>
