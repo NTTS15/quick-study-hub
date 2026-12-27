@@ -62,6 +62,10 @@ for(const [name,root] of Object.entries(roots)){
    .replace(/src="([\w-]+\.png)"/g,(_,path)=>'src="data:image/png;base64,'+fs.readFileSync('../'+root+'/'+path).toString('base64')+'"')
   pages[id]=html
    .replace(/(src|href)="(?:\.\.\/)?(assets\/[^"]+)"/g,(_,attr,path)=>{
+     if(bio&&/\.(jpg|png)$/.test(path)){
+      const mime=path.endsWith('.jpg')?'image/jpeg':'image/png'
+      return attr+'="data:'+mime+';base64,'+read(path).toString('base64')+'"'
+     }
      if(path.endsWith('.svg'))return attr+'="'+svg(path)+'"'
      assets[path]??=read(path).replace('location.replace("chapters/" + oldTopic.id + ".html")','location.replace(host.chapterUrl(oldTopic.id))')
      return 'data-resource="'+path+'"'

@@ -48,7 +48,8 @@ const figures=registry('assets/images/credits.js','FIGURE_CREDITS');
 const scenes=registry('assets/animations/scenes.js','STUDY_SCENES');
 const credits={}, animations={};
 function image(name) {
-  assert.match(name,/^[\w-]+\.svg$/);
+  assert.match(name,/^[\w-]+\.(svg|jpg|png)$/);
+  if(!name.endsWith('.svg'))return save('assets/images/'+name,fs.readFileSync(base+'Quick-Study/assets/images/'+name));
   save('assets/images/'+name,read('assets/images/'+name).replace('DSE 2024 P1B Q6(c): same curve','Same curve'));
 }
 for(const id of ids){
@@ -107,12 +108,16 @@ for(const f of ['assets/app.js','assets/style.css']) files.set(f,fs.readFileSync
 for(const f of ['assets/animations/player.js','assets/animations/player.css'])
   save(f,read(f).replace(/^\.badge\.(?:dse-ms|ce-al-ms|feedback) .*\n/gm,''));
 for(const [name,data] of files){
+  if(Buffer.isBuffer(data))continue;
   const clean=data.replace(/<section id="past-papers">[^]*?<\/section>/g,'');
   // The searchable catalogue includes paper numbers, while lessons keep references in past papers only.
   const checked = name === 'assets/app.js' ? clean.replace(/"\d{4} (?:P[12][AB]?|CE) Q\d+(?:\([a-z]+\))*"/g,'') : clean;
   // Keep the attribution on original diagrams.
   const text=name==='assets/images/credits.js' ? checked.replace(/"source":"DSE \d{4} P1[AB] Q[\d(), a-z]+"/g,'') : checked;
-  const leftover=text.match(/oxford|(?:HK)?DSE\b|\b(?:HK)?(?:CE|CEE|AL)\b|\bP[12][AB]? Q\d|candidate performance|data-question=/i);
+  // Retain exam attributions within figure captions, image descriptions and SVGs.
+  const validated=text.replace(/<figcaption>[^]*?<\/figcaption>|<img [^>]*>|<title[^>]*>[^]*?<\/title>|<!--[^]*?-->/g,
+    part=>part.replace(/HKDSE \d{4} (?:Paper 1|P1)[AB] Q\d+(?:[–-]\d+)?/g,''));
+  const leftover=validated.match(/oxford|(?:HK)?DSE\b|\b(?:HK)?(?:CE|CEE|AL)\b|\bP[12][AB]? Q\d|candidate performance|data-question=/i);
   assert(!leftover,name+' '+leftover?.[0]);
 }
 return files;
