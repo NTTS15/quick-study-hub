@@ -14,7 +14,7 @@ function registry(file, key) {
 }
 const catalog = registry('assets/catalog.js','CHAPTERS').map(c=>({
   id:c.id, book:c.book, title:c.title, codes:c.codes, published:ids.includes(c.id),
-  review:/^ch0[2-6]$/.test(c.id) ? 'reviewed' : ids.includes(c.id) ? 'review' : 'construction'
+  review:/^ch(?:0[2-6]|1[12])$/.test(c.id) ? 'reviewed' : ids.includes(c.id) ? 'review' : 'construction'
 }));
 assert.deepEqual(catalog.filter(c=>c.published).map(c=>c.id),ids);
 const sections=registry('assets/catalog.js','EDB_SECTIONS');
@@ -40,10 +40,7 @@ function primerHtml({big_picture,flow,basics}) {
 }
 const codes=Object.fromEntries(catalog.filter(c=>c.published).flatMap(c=>c.codes.map(k=>[k,{name:sections[k].name}])));
 save('assets/catalog.js','window.CHAPTERS = '+JSON.stringify(catalog)+';\nwindow.EDB_SECTIONS = '+JSON.stringify(codes)+';\n');
-save('index.html',read('index.html').replaceAll('HKDSE Biology','Biology')
-  .replace(/Oxford <cite>.*?<\/cite>, Third Edition/,'Choose a chapter to start your review.')
-  .replace('real DSE MCQs','multiple-choice questions').replace('Real DSE MCQs','Multiple-choice questions')
-  .replace('real past-paper questions','practice questions'));
+save('index.html',fs.readFileSync(out+'index.html','utf8'));
 const figures=registry('assets/images/credits.js','FIGURE_CREDITS');
 const scenes=registry('assets/animations/scenes.js','STUDY_SCENES');
 const credits={}, animations={};
@@ -115,7 +112,7 @@ for(const [name,data] of files){
   // Keep the attribution on original diagrams.
   const text=name==='assets/images/credits.js' ? checked.replace(/"source":"DSE \d{4} P1[AB] Q[\d(), a-z]+"/g,'') : checked;
   // Retain exam attributions within figure captions, image descriptions and SVGs.
-  const validated=text.replace(/<figcaption>[^]*?<\/figcaption>|<img [^>]*>|<title[^>]*>[^]*?<\/title>|<!--[^]*?-->/g,
+  const validated=text.replace(/<figcaption>[^]*?<\/figcaption>|<img [^>]*>|<desc[^>]*>[^]*?<\/desc>|<title[^>]*>[^]*?<\/title>|<!--[^]*?-->/g,
     part=>part.replace(/HKDSE \d{4} (?:Paper 1|P1)[AB] Q\d+(?:[–-]\d+)?/g,''));
   const leftover=validated.match(/oxford|(?:HK)?DSE\b|\b(?:HK)?(?:CE|CEE|AL)\b|\bP[12][AB]? Q\d|candidate performance|data-question=/i);
   assert(!leftover,name+' '+leftover?.[0]);
