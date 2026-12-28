@@ -14,7 +14,7 @@ function registry(file, key) {
 }
 const catalog = registry('assets/catalog.js','CHAPTERS').map(c=>({
   id:c.id, book:c.book, title:c.title, codes:c.codes, published:ids.includes(c.id),
-  review:/^ch(?:0[2-6]|1[12])$/.test(c.id) ? 'reviewed' : ids.includes(c.id) ? 'review' : 'construction'
+  review:/^ch(?:0[2-6]|1[1-4])$/.test(c.id) ? 'reviewed' : ids.includes(c.id) ? 'review' : 'construction'
 }));
 assert.deepEqual(catalog.filter(c=>c.published).map(c=>c.id),ids);
 const sections=registry('assets/catalog.js','EDB_SECTIONS');
@@ -68,6 +68,7 @@ for(const id of ids){
     .replace(/ \((?:cf\. )?DSE \d{4} [^<>\n()]+(?:\([a-z]\))?\)/g,'')
     .replace(/ \(\d{4} P1[AB] Q\d+(?:\([a-z]\))?\)/g,'')
     .replace(/ · (?:Based on )?DSE [^<]+<\/span>/g,'</span>')
+    .replace(' (passive immunity, 2013 P1B Q9)', ' (passive immunity)')
     .replace('2022 P1B Q3(b) awards ', '')
     .replace('?.</strong>', '?</strong>')
     .replace('note: 2017 P1B Q4(a) carries mandatory spelling for', 'check the spelling of')
@@ -85,6 +86,9 @@ for(const id of ids){
   for(const [,key] of html.matchAll(/data-figure="([^"]+)"/g)){
     const item={...figures[key]};
     if(item.original) item.source=item.source.split(' · ')[0];
+    if(item.original && /^ch1[34]/.test(key) && item.source.startsWith('HKDSE ')) {
+      item.source=id==='ch13'?'EDB III.c.3':'EDB III.c.4';
+    }
     credits[key]=item;
     image(item.file);
   }
