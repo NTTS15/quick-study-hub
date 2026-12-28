@@ -29,7 +29,8 @@ for(const [name,root] of Object.entries(roots)){
  const ths=name==='ths'
  const catalog=bafs||ths?[]:JSON.parse(read('assets/catalog.js').split('window.CHAPTERS = ')[1].split(/;\s*(?:window\.|$)/)[0])
  const ids=ths?[...new Set(Array.from(read('index.html').matchAll(/href="(M\d+\.U\d+)\.html"/g),m=>m[1]))]
-  :bafs?['1a','1b','1d','2a','2b']:catalog.filter(c=>c.published).map(c=>c.id)
+  :bafs?[...new Set(Array.from(read('index.html').matchAll(/href="(p\d+|\d[a-z])\.html(?:#[^"]*)?"/g),m=>m[1]))]
+  :catalog.filter(c=>c.published).map(c=>c.id)
 
  const assets={},pages={},images={}
  if(ths){
@@ -70,7 +71,7 @@ for(const [name,root] of Object.entries(roots)){
      assets[path]??=read(path).replace('location.replace("chapters/" + oldTopic.id + ".html")','location.replace(host.chapterUrl(oldTopic.id))')
      return 'data-resource="'+path+'"'
    })
-   .replace(/href="(?:\.\.\/|chapters\/)?(index|ch\d+|\d[a-z]|M\d+\.U\d+)\.html/g,(_,target)=>{
+   .replace(/href="(?:\.\.\/|chapters\/)?(index|ch\d+|p\d+|\d[a-z]|M\d+\.U\d+)\.html/g,(_,target)=>{
      assert(target==='index'||ids.includes(target),file+' links to '+target)
      return 'href="?subject='+name+(target==='index'?'':'&amp;ch='+target)
    })
