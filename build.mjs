@@ -50,6 +50,7 @@ for(const [name,root] of Object.entries(roots)){
   return 'data:image/svg+xml;base64,'+Buffer.from(read(path)).toString('base64')
  }
  if(name==='biology'){
+  fs.copyFileSync('../Biology_CE_AL_DSE/Quick-Study/assets/dna.svg','docs/icons/dna.svg')
   for(const path of bio.keys())
    if(path.startsWith('assets/images/')&&path.endsWith('.svg')) images[path.split('/').pop()]=svg(path)
  }

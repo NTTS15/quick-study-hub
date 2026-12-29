@@ -6,7 +6,7 @@
  const encode=s=>new TextEncoder().encode(s)
  const subjects={
   mathematics:['Mathematics','∑','chapters'],
-  biology:['Biology','✳','chapters'],
+  biology:['Biology','<img src="icons/dna.svg" alt="" width="42" height="42">','chapters'],
   chemistry:['Chemistry','<img src="icons/flask.svg" alt="" width="42" height="42">','topics'],
   bafs:['BAFS','<img src="icons/bafs.svg" alt="" width="42" height="42">','topics'],
   ths:['THS','<img src="icons/sailboat.svg" alt="" width="42" height="42">','units']
@@ -61,7 +61,7 @@
   const icon=doc.querySelector('link[rel="icon"]')||doc.createElement('link')
   icon.rel='icon'
   icon.type='image/svg+xml'
-  icon.href=new URL(({chemistry:'icons/flask.svg',bafs:'icons/bafs.svg',ths:'icons/sailboat.svg'})[subject]||'icons/book.svg',location.href).href
+  icon.href=new URL(({biology:'icons/dna.svg',chemistry:'icons/flask.svg',bafs:'icons/bafs.svg',ths:'icons/sailboat.svg'})[subject]||'icons/book.svg',location.href).href
   doc.head.append(icon)
   // Browser tabs can open chart blobs directly, without exposing public image files.
   for(const chart of doc.querySelectorAll('a[href$=".png"] > img[src^="data:image/png;base64,"]')){
@@ -74,6 +74,9 @@
    link.remove()
   }
   styles.textContent+=' .hub-nav{display:flex;align-items:center;justify-content:space-between;font-size:.88rem;font-weight:600;margin:0 4px 8px}.hub-nav button{border:0;background:none;cursor:pointer;color:var(--accent);padding:8px}'
+  if(subject==='biology'){
+   styles.textContent+=' .brand-icon{display:block;flex:0 0 30px;background:center/contain no-repeat url("icons/dna.svg");font-size:0;color:transparent}'
+  }
   doc.head.append(styles)
   const nav=doc.createElement('nav')
   nav.className='hub-nav'
