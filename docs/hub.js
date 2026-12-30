@@ -46,7 +46,7 @@
    script.onload=resolve
    script.onerror=reject
    const path=name.includes('/')?name:name+'/index'
-   script.src=path+'.js?v=8-'+encodeURIComponent(access.salt)+(subject==='bafs'?'-'+encodeURIComponent(access.directory.slice(0,16)):'')
+   script.src=path+'.js?v='+(subject==='biology'?'9-':'8-')+encodeURIComponent(access.salt)+(subject==='bafs'?'-'+encodeURIComponent(access.directory.slice(0,16)):'')
    document.head.append(script)
   })
   const data=await decrypt(key,name,window.notebookData)

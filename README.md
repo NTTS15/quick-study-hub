@@ -8,7 +8,7 @@ GitHub Pages serves `docs/` on main. The notebooks are encrypted locally. This s
 
 ## Updating lessons
 
-Use Node 22 or later on the teaching computer with the sibling source folders specified in `build.mjs`. The hub uses biology.mjs to assemble Biology chapters 2–30 in memory from Quick-Study and the student styles and scripts. The separate Biology site has its own release list. THS uses the bilingual units linked from `THS_DSE/Quick Study_THS/Live_Version/index.html`. The Chemistry, BAFS and THS icons come from their source notebooks. Run `node build.mjs` with STUDY_PASSWORD supplied through the environment. Preview `docs/index.html` and commit the regenerated files together. Each rebuild requires a fresh login. Keep passwords and readable lesson files out of this repository.
+Use Node 22 or later on the teaching computer with the sibling source folders specified in `build.mjs`. The hub uses biology.mjs to assemble Biology chapters 2–30 in memory from the original Quick-Study HTML, including past-paper years and references. Only the chapter navigation and badges are adapted from the student site. The separate Biology site has its own release list. THS uses the bilingual units linked from `THS_DSE/Quick Study_THS/Live_Version/index.html`. The Chemistry, BAFS and THS icons come from their source notebooks. Run `node build.mjs` with STUDY_PASSWORD supplied through the environment. Preview `docs/index.html` and commit the regenerated files together. Each rebuild requires a fresh login. Keep passwords and readable lesson files out of this repository.
 
 ## Published files
 
