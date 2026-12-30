@@ -104,7 +104,7 @@
   const submit=$('.open')
   submit.disabled=true
   message.className=''
-  message.textContent='Opening Quick-Study…'
+  message.textContent='Opening Study Desk…'
   let verified=false
   try{
    let raw=saved
