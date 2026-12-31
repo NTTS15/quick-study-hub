@@ -9,6 +9,8 @@ const roots={
  biology:null,
  chemistry:'Chemistry_DSE/Quick Study_Chem/Draft',
  bafs:'BAFS_DSE/Quick Study_BAFS/Draft',
+ economics:'Economics_DSE/Quick Study_Econ/Draft',
+ geography:'Geography_DSE/Quick Study_Geography/Draft',
  ths:'THS_DSE/Quick Study_THS/Live_Version'
 }
 assert(process.env.STUDY_PASSWORD,'Set STUDY_PASSWORD')
@@ -27,12 +29,20 @@ for(const [name,root] of Object.entries(roots)){
  const read=file=>bio?bio.get(file):fs.readFileSync('../'+root+'/'+file,'utf8')
  const bafs=name==='bafs'
  const ths=name==='ths'
- const catalog=bafs||ths?[]:JSON.parse(read('assets/catalog.js').split('window.CHAPTERS = ')[1].split(/;\s*(?:window\.|$)/)[0])
- const ids=ths?[...new Set(Array.from(read('index.html').matchAll(/href="(M\d+\.U\d+)\.html"/g),m=>m[1]))]
+ const topics=name==='economics'||name==='geography'
+ const catalog=bafs||ths||topics?[]:JSON.parse(read('assets/catalog.js').split('window.CHAPTERS = ')[1].split(/;\s*(?:window\.|$)/)[0])
+ const ids=topics?[...new Set(Array.from(read('index.html').matchAll(/href="([a-z0-9]+)\.html(?:#[^"]*)?"/g),m=>m[1]))].filter(id=>id!=='index')
+  :ths?[...new Set(Array.from(read('index.html').matchAll(/href="(M\d+\.U\d+)\.html"/g),m=>m[1]))]
   :bafs?[...new Set(Array.from(read('index.html').matchAll(/href="(p\d+|\d[a-z])\.html(?:#[^"]*)?"/g),m=>m[1]))]
   :catalog.filter(c=>c.published).map(c=>c.id)
 
  const assets={},pages={},images={}
+ if(topics){
+  assert(ids.length,'No topics in '+name)
+  const icon=read('index.html').match(/class="brand-icon"[^>]*>(<svg[^]*?<\/svg>)/)
+  assert(icon,'Missing subject icon for '+name)
+  fs.writeFileSync('docs/icons/'+name+'.svg',icon[1])
+ }
  if(ths){
   assert(ids.length,'THS directory has no units')
   fs.writeFileSync('docs/icons/sailboat.svg',read('sailboat.svg'))
@@ -55,9 +65,10 @@ for(const [name,root] of Object.entries(roots)){
    if(path.startsWith('assets/images/')&&path.endsWith('.svg')) images[path.split('/').pop()]=svg(path)
  }
  for(const id of ['index',...ids]){
-  const file=(bafs||ths||id==='index'?'':'chapters/')+id+'.html'
+  const file=(bafs||ths||topics||id==='index'?'':'chapters/')+id+'.html'
   let html=read(file)
-  if(bafs)html=html.replace("a.getAttribute('href').split('.')[0]","new URL(a.href).searchParams.get('ch')")
+  if(topics)html=html.replace(/<link rel="icon"[^>]*>/g,'')
+  if(bafs||topics)html=html.replace("a.getAttribute('href').split('.')[0]","new URL(a.href).searchParams.get('ch')")
   if(ths)html=html
    .replace(/(?:href="style\.css"|src="study\.js")/g,attr=>'data-resource='+attr.split('=')[1])
    .replaceAll('"sailboat.svg"','"icons/sailboat.svg"')
@@ -72,7 +83,7 @@ for(const [name,root] of Object.entries(roots)){
      assets[path]??=read(path).replace('location.replace("chapters/" + oldTopic.id + ".html")','location.replace(host.chapterUrl(oldTopic.id))')
      return 'data-resource="'+path+'"'
    })
-   .replace(/href="(?:\.\.\/|chapters\/)?(index|ch\d+|p\d+|\d[a-z]|M\d+\.U\d+)\.html/g,(_,target)=>{
+   .replace(/href="(?:\.\.\/|chapters\/)?(index|ch\d+|p\d+|\d[a-z]|M\d+\.U\d+|[a-z0-9]+)\.html/g,(_,target)=>{
      assert(target==='index'||ids.includes(target),file+' links to '+target)
      return 'href="?subject='+name+(target==='index'?'':'&amp;ch='+target)
    })

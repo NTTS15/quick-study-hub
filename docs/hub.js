@@ -9,6 +9,8 @@
   biology:['Biology','<img src="icons/dna.svg" alt="" width="42" height="42">','chapters'],
   chemistry:['Chemistry','<img src="icons/flask.svg" alt="" width="42" height="42">','topics'],
   bafs:['BAFS','<img src="icons/bafs.svg" alt="" width="42" height="42">','topics'],
+  economics:['Economics','<img src="icons/economics.svg" alt="" width="42" height="42">','topics'],
+  geography:['Geography','<img src="icons/geography.svg" alt="" width="42" height="42">','topics'],
   ths:['THS','<img src="icons/sailboat.svg" alt="" width="42" height="42">','units']
  }
  const query=new URLSearchParams(location.search)
@@ -61,7 +63,7 @@
   const icon=doc.querySelector('link[rel="icon"]')||doc.createElement('link')
   icon.rel='icon'
   icon.type='image/svg+xml'
-  icon.href=new URL(({biology:'icons/dna.svg',chemistry:'icons/flask.svg',bafs:'icons/bafs.svg',ths:'icons/sailboat.svg'})[subject]||'icons/book.svg',location.href).href
+  icon.href=new URL(({biology:'icons/dna.svg',chemistry:'icons/flask.svg',bafs:'icons/bafs.svg',economics:'icons/economics.svg',geography:'icons/geography.svg',ths:'icons/sailboat.svg'})[subject]||'icons/book.svg',location.href).href
   doc.head.append(icon)
   // Browser tabs can open chart blobs directly, without exposing public image files.
   for(const chart of doc.querySelectorAll('a[href$=".png"] > img[src^="data:image/png;base64,"]')){
